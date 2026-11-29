@@ -46,6 +46,8 @@ callouty-theorem:
 
 Above will wrap all proofs into collapsable callout blocks with its icon and an overrided title. 
 
+The callout type defaults to `note`. Generated titles use the document language when Quarto exposes language settings to Lua. Quarto 1.6 uses English defaults.
+
 - You can override callout settings for individual theorem/proof divs by adding attributes directly on the div. Per-div attributes take precedence over the global `callouty-theorem` metadata config.
 
 See the source code of [example.qmd](example.qmd) for details.
