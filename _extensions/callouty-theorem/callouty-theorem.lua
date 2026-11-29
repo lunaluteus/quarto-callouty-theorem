@@ -96,16 +96,29 @@ local function stringify_meta(meta)
 end
 
 local callouty_meta = nil
+local crossref_meta = nil
 
 -- reads the metadata
 local function read_meta(meta)
   callouty_meta = stringify_meta(meta['callouty-theorem'])
+  crossref_meta = meta.crossref
 end
 
 ---- main logic
 
+local function localized_title(typ, type_info, is_proof)
+  local language = quarto.doc.language or {}
+  if is_proof then
+    local title = language["environment-" .. type_info.env .. "-title"] or type_info.title
+    return {pandoc.Str(title)}
+  end
+
+  local title = language["crossref-" .. typ .. "-title"] or type_info.title
+  return (crossref_meta and crossref_meta[typ .. "-title"]) or {pandoc.Str(title)}
+end
+
 local function spawn_callout_title(type_title, name)
-  local my_name = pandoc.List({type_title})
+  local my_name = pandoc.Inlines(type_title)
   if name then
     my_name:insert(" (")
     my_name:extend(pandoc.utils.blocks_to_inlines(pandoc.Blocks(name)))
@@ -198,7 +211,7 @@ local function calloutify(el, is_proof)
 
   local source_attr = (el.div and el.div.attr) or el.attr
   if override_title and my_types[typ] then
-    callout_tbl.title = spawn_callout_title(my_types[typ].title, el.name)
+    callout_tbl.title = spawn_callout_title(localized_title(typ, my_types[typ], is_proof), el.name)
   end
 
   apply_div_callout_overrides(callout_tbl, source_attr)
