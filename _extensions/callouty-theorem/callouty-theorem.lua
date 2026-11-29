@@ -127,14 +127,6 @@ local function spawn_callout_title(type_title, name)
   return my_name
 end
 
-local function shallow_copy(tbl)
-  local copy = {}
-  for k, v in pairs(tbl) do
-    copy[k] = v
-  end
-  return copy
-end
-
 local function parse_boolean_attr(value, field)
   if value == nil then
     return nil
@@ -202,10 +194,13 @@ local function calloutify(el, is_proof)
 
   local override_title = false
   local callout_tbl = {type = "note"}
-  if type(callouty_meta[typ]) == "table" then
-    override_title = callouty_meta[typ]["override-title"] or override_title
-    if type(callouty_meta[typ]["callout"]) == "table" then
-      callout_tbl = shallow_copy(callouty_meta[typ]["callout"])
+  local config = callouty_meta[typ]
+  if type(config) == "table" then
+    override_title = config["override-title"] or override_title
+    if type(config.callout) == "table" then
+      for key, value in pairs(config.callout) do
+        callout_tbl[key] = value
+      end
     end
   end
 
