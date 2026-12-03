@@ -148,7 +148,7 @@ local function apply_div_callout_overrides(callout_tbl, source_attr)
 
   local attr = pandoc.Attr("", source_attr.classes)
   for key, value in pairs(source_attr.attributes) do
-    if key == "type" or key == "appearance" then
+    if key == "type" or key == "appearance" or key == "title" then
       callout_tbl[key] = value
     elseif key == "collapse" or key == "icon" then
       local parsed = parse_boolean_attr(value, key)
